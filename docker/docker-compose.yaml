@@ -1,0 +1,24 @@
+version: '3.8'
+services:
+  messenger-server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: secure_messenger
+    ports:
+      - "5000:5000"
+    environment:
+      # 4 слэша = абсолютный путь в SQLite
+      - DATABASE_URL=sqlite:////data/messenger.db
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-prod}
+    volumes:
+      - messenger_data:/data
+    restart: unless-stopped
+    # Для разработки запускаем от root, чтобы избежать проблем с правами томов
+    user: "0"
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+volumes:
+  messenger_data:
